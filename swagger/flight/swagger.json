@@ -1,0 +1,660 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Safar360Gate",
+    "description": "API برای مدیریت پروازها",
+    "version": "8.2.1"
+  },
+  "servers": [
+    {
+      "url": "https://apitest.apitech.ir/gds/apiTest",
+      "description": "سرور تست"
+    },
+    {
+      "url": "https://api.apitech.ir/gds/api",
+      "description": "سرور لایو"
+    }
+  ],
+  "paths": {
+    "/GetCode": {
+      "post": {
+        "summary": "دریافت کد",
+        "operationId": "getCode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "description": "نام کاربری جهت احراز هویت",
+                    "example": "myUser"
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "کلید امنیتی اختصاصی",
+                    "example": "myKey"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "کد با موفقیت دریافت شد"
+          }
+        }
+      }
+    },
+    "/Search/{requestNumber}": {
+      "post": {
+        "summary": "جستجو بر اساس شماره درخواست",
+        "operationId": "searchRequest",
+        "parameters": [
+          {
+            "name": "requestNumber",
+            "in": "path",
+            "required": true,
+            "description": "شماره درخواست جستجو",
+            "schema": {
+              "type": "string",
+              "example": "12345"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "example": "myUser"
+                  },
+                  "key": {
+                    "type": "string",
+                    "example": "myKey"
+                  },
+                  "Adult": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "Child": {
+                    "type": "string",
+                    "example": "0"
+                  },
+                  "Infant": {
+                    "type": "string",
+                    "example": "0"
+                  },
+                  "Origin": {
+                    "type": "string",
+                    "example": "THR"
+                  },
+                  "Destination": {
+                    "type": "string",
+                    "example": "MHD"
+                  },
+                  "DepartureDate": {
+                    "type": "string",
+                    "example": "1403-03-30",
+                    "description": "تاریخ حرکت (فرمت شمسی: yyyy-mm-dd)"
+                  },
+                  "ArrivalDate": {
+                    "type": "string",
+                    "example": "",
+                    "description": "تاریخ رسیدن (فرمت شمسی: yyyy-mm-dd)"
+                  },
+                  "IsInternal": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "نتایج جستجو با موفقیت دریافت شد"
+          },
+          "400": {
+            "description": "پارامترهای ورودی اشتباه است"
+          },
+          "404": {
+            "description": "داده مورد نظر یافت نشد"
+          }
+        }
+      }
+    },
+    "/Revalidate/{requestNumber}": {
+      "post": {
+        "summary": "جزییات پرواز انتخابی",
+        "operationId": "revalidateFlight",
+        "parameters": [
+          {
+            "name": "requestNumber",
+            "in": "path",
+            "required": true,
+            "description": "شماره درخواست مربوط به پرواز انتخابی",
+            "schema": {
+              "type": "string",
+              "example": "12345"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "example": "myUser"
+                  },
+                  "key": {
+                    "type": "string",
+                    "example": "myKey"
+                  },
+                  "FlightID": {
+                    "type": "string",
+                    "example": "446-Y97169674568461886"
+                  },
+                  "ReturnFlightID": {
+                    "type": "string",
+                    "example": ""
+                  },
+                  "AdultCount": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "ChildCount": {
+                    "type": "integer",
+                    "example": 0
+                  },
+                  "InfantCount": {
+                    "type": "integer",
+                    "example": 0
+                  },
+                  "SourceId": {
+                    "type": "string",
+                    "example": "17"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "جزییات پرواز با موفقیت دریافت شد. اگر فیلدی به نام `important_link` در پاسخ وجود داشت، آن یک لینک حاوی عدد است. آن عدد را نگه دارید، در مرحله Book به آن نیاز خواهید داشت.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "important_link": {
+                      "type": "string",
+                      "example": "https://myapi.com/confirm/678912",
+                      "description": "اگر مقدار این فیلد پر باشد، یک لینک فعال است. عدد انتهای لینک را استخراج و برای مرحله رزرو نگه‌داری کنید."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/PreReserve/{requestNumber}": {
+      "post": {
+        "summary": "پیش‌رزرو پرواز",
+        "operationId": "preReserveFlight",
+        "parameters": [
+          {
+            "name": "requestNumber",
+            "in": "path",
+            "required": true,
+            "description": "شماره درخواست مرتبط با پرواز انتخابی",
+            "schema": {
+              "type": "string",
+              "example": "12345"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "example": "myUser"
+                  },
+                  "key": {
+                    "type": "string",
+                    "example": "myKey"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "پیش‌رزرو با موفقیت انجام شد"
+          },
+          "400": {
+            "description": "پارامترهای ورودی اشتباه است"
+          },
+          "404": {
+            "description": "پرواز مورد نظر یافت نشد یا قبلاً رزرو شده است"
+          }
+        }
+      }
+    },
+    "/Book/{requestNumber}": {
+      "post": {
+        "summary": "ورود اطلاعات مسافران",
+        "operationId": "bookFlight",
+        "parameters": [
+          {
+            "name": "requestNumber",
+            "in": "path",
+            "required": true,
+            "description": "شماره درخواست مرتبط با پرواز",
+            "schema": {
+              "type": "string",
+              "example": "12345"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "example": "myUser"
+                  },
+                  "key": {
+                    "type": "string",
+                    "example": "myKey"
+                  },
+                  "securityCode": {
+                    "type": "string",
+                    "example": "9137"
+                  },
+                  "Books": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "FirstName": {
+                          "type": "string",
+                          "example": "ASGHAR"
+                        },
+                        "LastName": {
+                          "type": "string",
+                          "example": "NOURI"
+                        },
+                        "PersianFirstName": {
+                          "type": "string",
+                          "example": "اصغر"
+                        },
+                        "PersianLastName": {
+                          "type": "string",
+                          "example": "نوری"
+                        },
+                        "PassengerType": {
+                          "type": "string",
+                          "example": "Adt",
+                          "description": "نوع مسافر: Adt (بزرگسال)، Chd (کودک)، Inf (نوزاد)"
+                        },
+                        "PassengerTitle": {
+                          "type": "string",
+                          "example": "MR"
+                        },
+                        "DateOfBirth": {
+                          "type": "string",
+                          "format": "date",
+                          "example": "1988-03-09"
+                        },
+                        "NationalCode": {
+                          "type": "string",
+                          "example": "1381750346"
+                        },
+                        "PassportNumber": {
+                          "type": "string",
+                          "example": ""
+                        },
+                        "PassportExpireDate": {
+                          "type": "string",
+                          "example": ""
+                        },
+                        "DocumentType": {
+                          "type": "string",
+                          "example": "Nic",
+                          "description": "نوع مدرک شناسایی (مثلاً: Nic برای کارت ملی)"
+                        },
+                        "Nationality": {
+                          "type": "string",
+                          "example": "IRN"
+                        },
+                        "PhoneNumber": {
+                          "type": "string",
+                          "example": "09351234567"
+                        },
+                        "Email": {
+                          "type": "string",
+                          "example": "irantech.fani@gmail.com"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "رزرو با موفقیت انجام شد"
+          },
+          "400": {
+            "description": "اطلاعات مسافر ناقص یا اشتباه است"
+          },
+          "409": {
+            "description": "رزرو تکراری یا پرواز در دسترس نیست"
+          }
+        }
+      }
+    },
+    "/Reserve/{requestNumber}": {
+      "post": {
+        "summary": "تأیید نهایی رزرو و صدور بلیط",
+        "operationId": "reserveFinal",
+        "parameters": [
+          {
+            "name": "requestNumber",
+            "in": "path",
+            "required": true,
+            "description": "شماره درخواست مربوط به رزرو انجام‌شده",
+            "schema": {
+              "type": "string",
+              "example": "12345"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "example": "myUser"
+                  },
+                  "key": {
+                    "type": "string",
+                    "example": "myKey"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "رزرو نهایی با موفقیت انجام شد و بلیط صادر گردید"
+          },
+          "400": {
+            "description": "اطلاعات ناقص یا نامعتبر است"
+          },
+          "409": {
+            "description": "رزرو قبلاً انجام شده یا پرواز ناموجود است"
+          }
+        }
+      }
+    }
+
+
+  },
+  "components": {
+    "schemas": {
+      "GetCodeRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "myUser",
+            "description": "نام کاربری اختصاصی شما در سامانه"
+          },
+          "key": {
+            "type": "string",
+            "example": "myKey",
+            "description": "کلید امنیتی برای احراز هویت کاربر"
+          }
+        },
+        "required": ["userName", "key"]
+      } ,
+      "SearchRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "myUser",
+            "description": "نام کاربری اختصاصی برای دسترسی به API"
+          },
+          "key": {
+            "type": "string",
+            "example": "myKey",
+            "description": "کلید امنیتی برای احراز هویت کاربر"
+          },
+          "Adult": {
+            "type": "string",
+            "example": "1",
+            "description": "تعداد بزرگسالان"
+          },
+          "Child": {
+            "type": "string",
+            "example": "0",
+            "description": "تعداد کودکان (۲ تا ۱۲ سال)"
+          },
+          "Infant": {
+            "type": "string",
+            "example": "0",
+            "description": "تعداد نوزادان (زیر ۲ سال)"
+          },
+          "Origin": {
+            "type": "string",
+            "example": "THR",
+            "description": "کد فرودگاه مبدأ (مثلاً THR برای تهران)"
+          },
+          "Destination": {
+            "type": "string",
+            "example": "MHD",
+            "description": "کد فرودگاه مقصد (مثلاً MHD برای مشهد)"
+          },
+          "DepartureDate": {
+            "type": "string",
+            "example": "1403-03-30",
+            "description": "تاریخ حرکت (فرمت شمسی: yyyy-mm-dd)"
+          },
+          "ArrivalDate": {
+            "type": "string",
+            "example": "",
+            "description": "تاریخ برگشت (فقط برای پروازهای رفت و برگشت، فرمت شمسی: yyyy-mm-dd)"
+          },
+          "IsInternal": {
+            "type": "boolean",
+            "example": true,
+            "description": "آیا پرواز داخلی است؟ true برای پرواز داخلی، false برای خارجی"
+          }
+        },
+        "required": ["userName", "key", "Adult", "Origin", "Destination", "DepartureDate", "IsInternal"]
+      },
+      "RevalidateRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "myUser",
+            "description": "نام کاربری اختصاصی برای دسترسی به API"
+          },
+          "key": {
+            "type": "string",
+            "example": "myKey",
+            "description": "کلید امنیتی برای احراز هویت کاربر"
+          },
+          "FlightID": {
+            "type": "string",
+            "example": "446-Y97169674568461886",
+            "description": "شناسه پرواز انتخابی"
+          },
+          "ReturnFlightID": {
+            "type": "string",
+            "example": "",
+            "description": "شناسه پرواز برگشت (در صورت وجود)"
+          },
+          "AdultCount": {
+            "type": "integer",
+            "example": 1,
+            "description": "تعداد بزرگسالان"
+          },
+          "ChildCount": {
+            "type": "integer",
+            "example": 0,
+            "description": "تعداد کودکان (۲ تا ۱۲ سال)"
+          },
+          "InfantCount": {
+            "type": "integer",
+            "example": 0,
+            "description": "تعداد نوزادان (زیر ۲ سال)"
+          },
+          "SourceId": {
+            "type": "string",
+            "example": "21",
+            "description": "شماره منبع"
+          }
+        },
+        "required": ["userName", "key", "FlightID", "AdultCount", "ChildCount", "InfantCount"]
+      },
+      "PreReserveRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "myUser",
+            "description": "نام کاربری جهت احراز هویت"
+          },
+          "key": {
+            "type": "string",
+            "example": "myKey",
+            "description": "کلید امنیتی جهت احراز هویت"
+          }
+        },
+        "required": ["userName", "key"]
+      },
+      "Passenger": {
+        "type": "object",
+        "required": ["FirstName", "LastName", "PassengerType", "DateOfBirth", "Nationality"],
+        "properties": {
+          "FirstName": { "type": "string", "example": "ASGHAR" ,"description": "نام مسافر به فارسی" },
+          "LastName": { "type": "string", "example": "NOURI" ,"description": "نام خانوادگی مسافر به فارسی" },
+          "PersianFirstName": { "type": "string", "example": "اصغر" ,"description": "نام مسافر به انگلیسی" },
+          "PersianLastName": { "type": "string", "example": "نوری","description": "نام خانوادگی مسافر به انگلیسی"  },
+          "PassengerType": {
+            "type": "string",
+            "example": "Adt",
+            "enum": ["Adt", "Chd", "Inf"],
+            "description": "Adt: بزرگسال، Chd: کودک، Inf: نوزاد"
+          },
+          "PassengerTitle": {
+            "type": "string",
+            "example": "MR",
+            "enum": ["MR", "MS", "MRS", "MISS"]
+          },
+          "DateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "example": "1988-03-09",
+            "description": "**فرمت تاریخ تولد:** میلادی، دقیقاً به صورت `YYYY-MM-DD`"
+          },
+          "NationalCode": { "type": "string", "example": "1381750346" ,"description": "کد ملی مسافر"  },
+          "PassportNumber": { "type": "string", "example": "Aَ123456789","description": "شماره پاسپورت مسافر برای مسافر غیر ایرانی یا پروازهای خارجی"  },
+          "PassportExpireDate": {
+            "type": "string",
+            "format": "date",
+            "example": "",
+            "description": "**تاریخ انقضا پاسپورت:** میلادی، `YYYY-MM-DD` یا خالی"
+          },
+          "DocumentType": {
+            "type": "string",
+            "example": "Nic",
+            "description": "Nic: کارت ملی، Ppt: گذرنامه"
+          },
+          "Nationality": {
+            "type": "string",
+            "example": "IRN",
+            "description": "کد سه‌حرفی کشور (ISO 3166-1 alpha-3)"
+          },
+          "PhoneNumber": { "type": "string", "example": "09351234567" ,"description": "شماره موبایل رزرو کننده"},
+          "Email": {
+            "type": "string",
+            "format": "email",
+            "example": "irantech.fani@gmail.com",
+            "description": "ایمیل رزرو کننده"}
+        }
+      },
+      "BookFlightRequest": {
+        "type": "object",
+        "required": ["userName", "key", "securityCode", "Books"],
+        "properties": {
+          "userName": { "type": "string", "example": "myUser" },
+          "key": { "type": "string", "example": "myKey" },
+          "securityCode": {
+            "type": "string",
+            "example": "9137",
+            "description": "کدی که از لینک importantLink در مرحله revalidate گرفته شده"
+          },
+          "Books": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Passenger" }
+          }
+        }
+      },
+      "ReserveRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "myUser",
+            "description": "نام کاربری جهت احراز هویت"
+          },
+          "key": {
+            "type": "string",
+            "example": "myKey",
+            "description": "کلید امنیتی جهت احراز هویت"
+          }
+        },
+        "required": ["userName", "key"]
+      }
+    }
+  }
+
+}

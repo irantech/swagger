@@ -1,0 +1,1236 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Safar360Gate",
+    "description": "API برای مدیریت هتل ها",
+    "version": "8.2.1"
+  },
+  "servers": [
+    {
+      "url": "https://apitest.apitech.ir/gds/apiHotelsTest",
+      "description": "سرور تست"
+    },
+    {
+      "url": "https://api.apitech.ir/gds/apiHotels",
+      "description": "سرور لایو"
+    }
+  ],
+  "paths": {
+    "/countries": {
+      "get": {
+        "summary": "دریافت لیست کشورها",
+        "description": "این متد لیست تمام کشورها را با نام انگلیسی و معادل فارسی بازمی‌گرداند.",
+        "tags": ["Hotel Data"],
+        "responses": {
+          "200": {
+            "description": "درخواست موفق",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cities": {
+      "get": {
+        "summary": "دریافت لیست شهرهای یک کشور",
+        "description": "این متد لیستی از شهرهای داخلی کشور مشخص‌شده را بازمی‌گرداند.",
+        "tags": ["Hotel Data"],
+        "parameters": [
+          {
+            "name": "Country",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "نام کشور به زبان انگلیسی (مثلاً Iran)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "لیست شهرها با موفقیت بازیابی شد.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkInternal": {
+      "get": {
+        "summary": "بررسی داخلی بودن یک شهر",
+        "description": "این متد بررسی می‌کند که آیا شهر مورد نظر داخلی (ایران) است یا نه.",
+        "tags": ["Hotel"],
+        "parameters": [
+          {
+            "name": "City",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "نام شهر که می‌خواهید بررسی کنید (مثلاً Tehran یا Dubai)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "درخواست موفق",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalCityCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/HotelList": {
+      "post": {
+        "summary": "لیست هتل‌ها",
+        "description": "این متد لیستی از هتل‌ها را بر اساس شرایط مشخص شده برمی‌گرداند.",
+        "tags": ["Hotel"],
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotelListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "درخواست موفق",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HotelListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/detail": {
+      "post": {
+        "summary": "جزئیات هتل",
+        "description": "این متد جزئیات هتل را بر اساس شناسه درخواست و هتل ارسال شده باز می‌گرداند.",
+        "tags": ["Hotel"],
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotelDetailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "درخواست موفق",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HotelDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/prices": {
+      "post": {
+        "summary": "جزئیات قیمت اتاق‌های هتل",
+        "description": "این متد جزئیات قیمت اتاق‌های هتل را بر اساس شناسه درخواست و هتل ارسال شده باز می‌گرداند.",
+        "tags": ["Hotel"],
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "درخواست موفق",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/book": {
+      "post": {
+        "summary": "رزرو اتاق در هتل",
+        "description": "این متد برای رزرو اتاق‌ها در هتل‌های داخلی و خارجی استفاده می‌شود.",
+        "tags": ["Hotel"],
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "رزرو موفقیت آمیز",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reserve": {
+      "post": {
+        "summary": "رزرو اتاق بر اساس شماره درخواست و شناسه قیمت",
+        "description": "این متد برای رزرو اتاق‌ها با استفاده از شماره درخواست و شناسه قیمت استفاده می‌شود.",
+        "tags": [
+          "Reservation"
+        ],
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "رزرو موفقیت آمیز",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReserveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getCancellationPolicy": {
+      "post": {
+        "summary": "دریافت شرایط لغو رزرو",
+        "description": "این متد برای دریافت شرایط لغو رزرو یک اتاق استفاده می‌شود.",
+        "tags": ["Reservation"],
+        "security": [
+          {
+            "BasicAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetCancellationPolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "شرایط لغو رزرو با موفقیت دریافت شد",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCancellationPolicyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BasicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "برای استفاده از این API، باید نام کاربری و رمز عبور معتبر ارسال کنید."
+      }
+    },
+    "schemas": {
+      "CountriesResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer",
+            "example": 200
+          },
+          "Success": {
+            "type": "boolean",
+            "example": true
+          },
+          "Result": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "example": "ایران"
+            },
+            "description": "آبجکتی شامل کلیدهای انگلیسی و معادل فارسی کشورها"
+          }
+        }
+      },
+      "CitiesResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer",
+            "example": 200
+          },
+          "Success": {
+            "type": "boolean",
+            "example": true
+          },
+          "Message": {
+            "type": "string",
+            "example": "Internal Cities Listed"
+          },
+          "Result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/City"
+            }
+          }
+        }
+      },
+      "City": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "example": "آبادان"
+          },
+          "NameEn": {
+            "type": "string",
+            "example": "Abadan"
+          },
+          "Province": {
+            "type": "string",
+            "example": "خوزستان"
+          },
+          "IsInternal": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "InternalCityCheckResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer",
+            "example": 200
+          },
+          "Success": {
+            "type": "boolean",
+            "example": true
+          },
+          "Result": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "HotelListRequest": {
+        "type": "object",
+        "properties": {
+          "City": {
+            "type": "string",
+            "example": "Mashhad"
+          },
+          "Country": {
+            "type": "string",
+            "example": "iran"
+          },
+          "IsInternal": {
+            "type": "boolean",
+            "example": true
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date",
+            "example": "1404-02-15"
+          },
+          "EndDate": {
+            "type": "string",
+            "format": "date",
+            "example": "1404-02-16"
+          },
+          "Rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Adults": {
+                  "type": "integer",
+                  "example": 2
+                },
+                "Children": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "Ages": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "example": 7
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "HotelListResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer",
+            "example": 200
+          },
+          "Success": {
+            "type": "boolean",
+            "example": true
+          },
+          "Message": {
+            "type": "string",
+            "example": "success"
+          },
+          "RequestNumber": {
+            "type": "string",
+            "example": "140005041457401316"
+          },
+          "Result": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "CountryName": {
+                  "type": "string",
+                  "example": "ایران"
+                },
+                "CityName": {
+                  "type": "string",
+                  "example": "Mashhad"
+                },
+                "HotelName": {
+                  "type": "string",
+                  "example": "تارا"
+                },
+                "MinPrice": {
+                  "type": "integer",
+                  "example": 3471000
+                },
+                "HotelStars": {
+                  "type": "integer",
+                  "example": 4
+                },
+                "ContactInformation": {
+                  "type": "object",
+                  "properties": {
+                    "Phone": {
+                      "type": "string",
+                      "example": null
+                    },
+                    "Fax": {
+                      "type": "string",
+                      "example": null
+                    },
+                    "Address": {
+                      "type": "string",
+                      "example": "مشهد، خیابان شیرازی، بین شیرازی 17 و 19"
+                    },
+                    "Location": {
+                      "type": "object",
+                      "properties": {
+                        "latitude": {
+                          "type": "string",
+                          "example": "36.295776"
+                        },
+                        "longitude": {
+                          "type": "string",
+                          "example": "59.608734"
+                        }
+                      }
+                    }
+                  }
+                },
+                "FeaturedPicture": {
+                  "type": "string",
+                  "example": "https://s360online.iran-tech.com/HotelImages/internal/mashhad/13-785/785-0.jpg"
+                },
+                "Pictures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "full": {
+                        "type": "string",
+                        "example": "https://s360online.iran-tech.com/HotelImages/internal/mashhad/13-785/785-0.jpg"
+                      },
+                      "thumbnail": {
+                        "type": "string",
+                        "example": "https://s360online.iran-tech.com/HotelImages/internal/mashhad/13-785/thumb/785-0.jpg"
+                      },
+                      "medium": {
+                        "type": "string",
+                        "example": "https://s360online.iran-tech.com/HotelImages/internal/mashhad/13-785/medium/785-0.jpg"
+                      }
+                    }
+                  }
+                },
+                "Discount": {
+                  "type": "integer",
+                  "example": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "HotelDetailRequest": {
+        "type": "object",
+        "properties": {
+          "RequestNumber": {
+            "type": "string"
+          },
+          "HotelIndex": {
+            "type": "string"
+          }
+        },
+        "required": ["RequestNumber", "HotelIndex"]
+      },
+      "HotelDetailResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Success": {
+            "type": "boolean"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "RequestNumber": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "object",
+            "properties": {
+              "SourceId": {
+                "type": "string"
+              },
+              "HotelIndex": {
+                "type": "string"
+              },
+              "Name": {
+                "type": "string"
+              },
+              "HotelType": {
+                "type": "string"
+              },
+              "Stars": {
+                "type": "integer"
+              },
+              "CheckTimes": {
+                "type": "object",
+                "properties": {
+                  "In": {
+                    "type": "string"
+                  },
+                  "Out": {
+                    "type": "string"
+                  }
+                }
+              },
+              "IsInternal": {
+                "type": "boolean"
+              },
+              "ContactInformation": {
+                "type": "object",
+                "properties": {
+                  "Phone": {
+                    "type": "string"
+                  },
+                  "Fax": {
+                    "type": "string"
+                  },
+                  "Address": {
+                    "type": "string"
+                  },
+                  "Location": {
+                    "type": "object",
+                    "properties": {
+                      "latitude": {
+                        "type": "string"
+                      },
+                      "longitude": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "City": {
+                "type": "string"
+              },
+              "Country": {
+                "type": "string"
+              },
+              "CityId": {
+                "type": "string"
+              },
+              "NightsCount": {
+                "type": "integer"
+              },
+              "Facilities": {
+                "type": "object",
+                "properties": {
+                  "Hotel": {
+                    "type": "object",
+                    "properties": {
+                      "Fa": {
+                        "type": "object",
+                        "properties": {
+                          "Base": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "Free": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "En": {
+                        "type": "object",
+                        "properties": {
+                          "Base": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "Free": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "Room": {
+                    "type": "object",
+                    "properties": {
+                      "En": {
+                        "type": "object",
+                        "properties": {
+                          "Base": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "Free": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "Fa": {
+                        "type": "object",
+                        "properties": {
+                          "Base": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "Free": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Name": {
+                      "type": "string"
+                    },
+                    "Category": {
+                      "type": "string"
+                    },
+                    "Conditions": {
+                      "type": "object",
+                      "properties": {
+                        "max_infant_age": {
+                          "type": "string"
+                        },
+                        "max_child_age": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "Description": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "ExtraData": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "Pictures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "full": {
+                      "type": "string"
+                    },
+                    "medium": {
+                      "type": "string"
+                    },
+                    "thumbnail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "PricesRequest": {
+        "type": "object",
+        "properties": {
+          "RequestNumber": {
+            "type": "string"
+          },
+          "HotelIndex": {
+            "type": "string"
+          }
+        },
+        "required": ["RequestNumber", "HotelIndex"]
+      },
+      "PricesResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "WebServiceType": {
+            "type": "string"
+          },
+          "RequestNumber": {
+            "type": "string"
+          },
+          "PriceSessionId": {
+            "type": "string"
+          },
+          "Success": {
+            "type": "boolean"
+          },
+          "Result": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "HotelIndex": {
+                  "type": "string"
+                },
+                "RoomName": {
+                  "type": "string"
+                },
+                "MaxCapacity": {
+                  "type": "integer"
+                },
+                "ExtraCapacity": {
+                  "type": "integer"
+                },
+                "ExtraChild": {
+                  "type": "integer"
+                },
+                "Rates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Board": {
+                        "type": "object",
+                        "properties": {
+                          "Name": {
+                            "type": "string"
+                          },
+                          "Code": {
+                            "type": "integer"
+                          }
+                        }
+                      },
+                      "RoomToken": {
+                        "type": "string"
+                      },
+                      "ReservationState": {
+                        "type": "object",
+                        "properties": {
+                          "Status": {
+                            "type": "string"
+                          },
+                          "MinDate": {
+                            "type": "string",
+                            "format": "date"
+                          }
+                        }
+                      },
+                      "Prices": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "Date": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "Board": {
+                              "type": "integer"
+                            },
+                            "Online": {
+                              "type": "integer"
+                            },
+                            "Child": {
+                              "type": "integer"
+                            },
+                            "ExtraBed": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      "TotalPrices": {
+                        "type": "object",
+                        "properties": {
+                          "Board": {
+                            "type": "integer"
+                          },
+                          "Online": {
+                            "type": "integer"
+                          },
+                          "ExtraBed": {
+                            "type": "integer"
+                          },
+                          "Child": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "BookRequest": {
+        "type": "object",
+        "properties": {
+          "RequestNumber": {
+            "type": "string"
+          },
+          "PriceSessionId": {
+            "type": "string"
+          },
+          "Rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "RoomCode": {
+                  "type": "string"
+                },
+                "RoomCount": {
+                  "type": "string"
+                },
+                "ExtraBed": {
+                  "type": "string"
+                },
+                "ChildrenAges": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "Passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Gender": {
+                  "type": "string",
+                  "enum": ["Male", "Female"]
+                },
+                "FirstName": {
+                  "type": "string"
+                },
+                "FirstNameEn": {
+                  "type": "string"
+                },
+                "LastName": {
+                  "type": "string"
+                },
+                "LastNameEn": {
+                  "type": "string"
+                },
+                "Birthday": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "BirthdayEn": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "Country": {
+                  "type": "string"
+                },
+                "RoomIndex": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "Buyer": {
+            "type": "object",
+            "properties": {
+              "FirstName": {
+                "type": "string"
+              },
+              "LastName": {
+                "type": "string"
+              },
+              "Mobile": {
+                "type": "string"
+              },
+              "Email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": ["RequestNumber", "PriceSessionId", "Rooms", "Passengers", "Buyer"]
+      },
+      "BookResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "RequestNumber": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "CityIndex": {
+                  "type": "string"
+                },
+                "CityName": {
+                  "type": "string"
+                },
+                "HotelIndex": {
+                  "type": "string"
+                },
+                "HotelName": {
+                  "type": "string"
+                },
+                "HotelAddress": {
+                  "type": "string"
+                },
+                "HotelPhone": {
+                  "type": "string"
+                },
+                "HotelStars": {
+                  "type": "string"
+                },
+                "HotelCheckTimesIn": {
+                  "type": "string"
+                },
+                "HotelCheckTimesOut": {
+                  "type": "string"
+                },
+                "CancelConditions": {
+                  "type": "string"
+                },
+                "HotelPictures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "full": {
+                        "type": "string"
+                      },
+                      "thumbnail": {
+                        "type": "string"
+                      },
+                      "medium": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "Room": {
+                  "type": "object",
+                  "properties": {
+                    "HotelIndex": {
+                      "type": "string"
+                    },
+                    "RoomName": {
+                      "type": "string"
+                    },
+                    "MaxCapacity": {
+                      "type": "integer"
+                    },
+                    "Rates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "Board": {
+                            "type": "object",
+                            "properties": {
+                              "Name": {
+                                "type": "string"
+                              },
+                              "Code": {
+                                "type": "integer"
+                              }
+                            }
+                          },
+                          "RoomToken": {
+                            "type": "string"
+                          },
+                          "Prices": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "Date": {
+                                  "type": "string",
+                                  "format": "date"
+                                },
+                                "Board": {
+                                  "type": "integer"
+                                },
+                                "Online": {
+                                  "type": "integer"
+                                },
+                                "ExtraBed": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                          },
+                          "TotalPrices": {
+                            "type": "object",
+                            "properties": {
+                              "Board": {
+                                "type": "integer"
+                              },
+                              "Online": {
+                                "type": "integer"
+                              },
+                              "ExtraBed": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ReserveRequest": {
+        "type": "object",
+        "properties": {
+          "RequestNumber": {
+            "type": "string"
+          },
+          "PriceSessionId": {
+            "type": "string"
+          }
+        },
+        "required": ["RequestNumber", "PriceSessionId"]
+      },
+      "ReserveResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Success": {
+            "type": "boolean"
+          },
+          "RequestNumber": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "object",
+            "properties": {
+              "VouchersDetails": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "VoucherNumber": {
+                      "type": "string"
+                    },
+                    "RoomCode": {
+                      "type": "string"
+                    },
+                    "Price": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "WebServiceType": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "GetCancellationPolicyRequest": {
+        "type": "object",
+        "properties": {
+          "RequestNumber": {
+            "type": "string"
+          },
+          "RoomToken": {
+            "type": "string"
+          }
+        },
+        "required": ["RequestNumber", "RoomToken"]
+      },
+      "GetCancellationPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "CancellationPolicy": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+
+}

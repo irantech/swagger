@@ -1,0 +1,507 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Safar360Gate",
+    "description": "API برای مدیریت اتوبوس",
+    "version": "8.2.1"
+  },
+  "servers": [
+    {
+      "url": "https://apitest.apitech.ir/gds/apiBusTest/",
+      "description": "سرور تست"
+    },
+    {
+      "url": "https://api.apitech.ir/gds/apiBus/",
+      "description": "سرور لایو"
+    }
+  ],
+  "paths": {
+    "/routeCities": {
+      "post": {
+        "summary": "لیست شهرها به همراه روت اتوبوس",
+        "description": "این متد فهرستی از شهرهایی را که مسیر اتوبوس برای آنها موجود است، بازیابی می کند. اطلاعات احراز هویت باید در بدنه ی درخواست ارسال شود.",
+        "operationId": "getRouteCities",
+        "requestBody": {
+          "description": "داده های احراز هویت برای دریافت لیست شهرها الزامی است.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "description": "نام کاربری شما برای احراز هویت",
+                    "example": "userName"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "رمز عبور شما برای احراز هویت",
+                    "example": "password"
+                  }
+                },
+                "required": [
+                  "userName",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "فهرستی از شهرهایی که مسیر اتوبوس برای آن ها موجود است",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "اسم شهر",
+                    "example": "Tehran"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/busSearch": {
+      "post": {
+        "summary": "جستجو برای اتوبوس‌های قابل رزرو",
+        "description": "در این متد میتوانید اتوبوس‌های قابل رزرو را دریافت کنید. توجه داشته باشید که در محیط تست برای دریافت اطلاعات رزرو، باید فقط و فقط مسیر مشهد آبادان و آخرین روز هر ماه (30ام یا 31ام) را جستجو نمایید. تاریخ جستجو باید به شمسی و با فرمت YYYY-mm-dd ارسال شود. کد مبدا و مقصد را از متد `routeCities` دریافت کنید. شماره رزرو (requestNumber) که در ریسپانس دریافت می‌شود، در مراحل بعدی باید استفاده شود.",
+        "operationId": "searchBus",
+        "requestBody": {
+          "description": "اطلاعات جستجو برای اتوبوس‌های قابل رزرو",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userName": {
+                    "type": "string",
+                    "description": "نام کاربری برای احراز هویت",
+                    "example": "authUser"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "رمز عبور برای احراز هویت",
+                    "example": "authPass"
+                  },
+                  "route": {
+                    "type": "object",
+                    "properties": {
+                      "originCity": {
+                        "type": "string",
+                        "description": "کد شهر مبدا",
+                        "example": "11320000"
+                      },
+                      "destinationCity": {
+                        "type": "string",
+                        "description": "کد شهر مقصد",
+                        "example": "41310000"
+                      }
+                    },
+                    "required": ["originCity", "destinationCity"]
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "تاریخ جستجو به شمسی",
+                    "example": "1403-03-11"
+                  }
+                },
+                "required": ["userName", "password", "route", "date"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "لیست اتوبوس‌های قابل رزرو",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestNumber": {
+                      "type": "string",
+                      "description": "شماره رزرو برای استفاده در مراحل بعدی",
+                      "example": "123456"
+                    },
+                    "buses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "busNumber": {
+                            "type": "string",
+                            "description": "شماره اتوبوس",
+                            "example": "AB123"
+                          },
+                          "departureTime": {
+                            "type": "string",
+                            "description": "زمان حرکت اتوبوس",
+                            "example": "2025-04-30T09:00:00"
+                          },
+                          "availableSeats": {
+                            "type": "integer",
+                            "description": "تعداد صندلی‌های خالی",
+                            "example": 20
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/busDetail": {
+      "post": {
+        "summary": "دریافت جزئیات اتوبوس",
+        "description": "این درخواست برای دریافت اطلاعات جزئی از یک اتوبوس خاص با توجه به شماره درخواست و کد اتوبوس استفاده می‌شود.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusDetailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "موفق"
+          },
+          "400": {
+            "description": "درخواست نامعتبر"
+          }
+        }
+      }
+    },
+    "/busPreReserve": {
+      "post": {
+        "summary": "پیش‌رزرو اتوبوس",
+        "description": "در این مرحله مسافر، شماره صندلی، اطلاعات تماس و سایر جزئیات برای پیش‌رزرو صندلی ارسال می‌شوند. مقدار gender برای آقا عدد ۱ و برای خانم عدد ۲ است. شماره صندلی از متد busDetail گرفته می‌شود. nationalIdentification همان کد ملی مسافر است.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusPreReserveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "موفق"
+          },
+          "400": {
+            "description": "درخواست نامعتبر"
+          }
+        }
+      }
+    },
+    "/busReserve": {
+      "post": {
+        "summary": "رزرو نهایی اتوبوس",
+        "description": "در این مرحله از رزرو، `reserveRequestId` که از مرحله `busPreReserve` دریافت کرده‌اید، استفاده می‌شود تا رزرو نهایی انجام شود.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusReserveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "رزرو موفق"
+          },
+          "400": {
+            "description": "درخواست نامعتبر"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RouteCitiesRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "description": "Your username for authentication",
+            "example": "userName"
+          },
+          "password": {
+            "type": "string",
+            "description": "Your password for authentication",
+            "example": "password"
+          }
+        },
+        "required": ["userName", "password"]
+      },
+      "BusSearchRequest": {
+        "type": "object",
+        "required": [
+          "userName",
+          "password",
+          "route",
+          "date"
+        ],
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "authUser",
+            "description": "نام کاربری جهت احراز هویت"
+          },
+          "password": {
+            "type": "string",
+            "example": "authPass",
+            "description": "رمز عبور جهت احراز هویت"
+          },
+          "route": {
+            "type": "object",
+            "required": [
+              "originCity",
+              "destinationCity"
+            ],
+            "properties": {
+              "originCity": {
+                "type": "string",
+                "example": "11320000",
+                "description": "کد شهر مبدا"
+              },
+              "destinationCity": {
+                "type": "string",
+                "example": "41310000",
+                "description": "کد شهر مقصد"
+              }
+            }
+          },
+          "date": {
+            "type": "string",
+            "example": "1403-03-11",
+            "description": "تاریخ حرکت به فرمت شمسی"
+          }
+        }
+      },
+      "BusDetailRequest": {
+        "type": "object",
+        "required": ["userName", "password", "requestNumber", "sourceCode", "busCode"],
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "user_name",
+            "description": "نام کاربری جهت احراز هویت"
+          },
+          "password": {
+            "type": "string",
+            "example": "password",
+            "description": "رمز عبور جهت احراز هویت"
+          },
+          "requestNumber": {
+            "type": "string",
+            "example": "853800108507",
+            "description": "شماره درخواست بازگشتی از جستجوی اتوبوس"
+          },
+          "sourceCode": {
+            "type": "string",
+            "example": "10",
+            "description": "کد منبع درخواست"
+          },
+          "busCode": {
+            "type": "string",
+            "example": "29772218-41310000",
+            "description": "کد یونیک اتوبوس"
+          }
+        }
+      },
+      "BusPreReserveRequest": {
+        "type": "object",
+        "required": [
+          "userName",
+          "password",
+          "requestNumber",
+          "busCode",
+          "sourceCode",
+          "passengers",
+          "price",
+          "telephone",
+          "contact",
+          "clientUserTelephone",
+          "clientUserEmail"
+        ],
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "user_name",
+            "description": "نام کاربری جهت احراز هویت"
+          },
+          "password": {
+            "type": "string",
+            "example": "password",
+            "description": "رمز عبور جهت احراز هویت"
+          },
+          "requestNumber": {
+            "type": "string",
+            "example": "853800108507",
+            "description": "شماره درخواست بازگشتی از جستجوی اتوبوس"
+          },
+          "busCode": {
+            "type": "string",
+            "example": "29772218-41310000",
+            "description": "کد یونیک اتوبوس"
+          },
+          "sourceCode": {
+            "type": "string",
+            "example": "10",
+            "description": "کد منبع درخواست"
+          },
+          "passengers": {
+            "type": "array",
+            "description": "لیست مسافران به همراه صندلی، کد ملی و جنسیت",
+            "items": {
+              "type": "object",
+              "required": [
+                "firstName",
+                "lastName",
+                "nationalIdentification",
+                "seatNumber",
+                "birthDate",
+                "gender"
+              ],
+              "properties": {
+                "firstName": {
+                  "type": "string",
+                  "example": "test",
+                  "description": "نام مسافر"
+                },
+                "lastName": {
+                  "type": "string",
+                  "example": "test",
+                  "description": "نام خانوادگی مسافر"
+                },
+                "nationalIdentification": {
+                  "type": "string",
+                  "example": "0010578463",
+                  "description": "شماره ملی مسافر"
+                },
+                "seatNumber": {
+                  "type": "integer",
+                  "example": 2,
+                  "description": "شماره صندلی انتخاب شده از متد busDetail"
+                },
+                "birthDate": {
+                  "type": "string",
+                  "example": "1376-04-23",
+                  "description": "تاریخ تولد به فرمت شمسی"
+                },
+                "gender": {
+                  "type": "integer",
+                  "enum": [1, 2],
+                  "example": 1,
+                  "description": "جنسیت مسافر: ۱ برای آقا، ۲ برای خانم"
+                }
+              }
+            }
+          },
+          "price": {
+            "type": "integer",
+            "example": 30000,
+            "description": "مبلغ کل بلیت به تومان"
+          },
+          "telephone": {
+            "type": "object",
+            "required": ["phoneNumber"],
+            "properties": {
+              "phoneNumber": {
+                "type": "string",
+                "example": "09351234567",
+                "description": "شماره تماس برای ارتباط"
+              }
+            }
+          },
+          "contact": {
+            "type": "object",
+            "required": ["name", "email"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": "test",
+                "description": "نام تماس‌گیرنده"
+              },
+              "email": {
+                "type": "string",
+                "example": "example@site.com",
+                "description": "ایمیل تماس‌گیرنده"
+              }
+            }
+          },
+          "clientUserTelephone": {
+            "type": "object",
+            "required": ["phoneNumber"],
+            "properties": {
+              "phoneNumber": {
+                "type": "string",
+                "example": "09351234567",
+                "description": "شماره تماس کاربر کلاینت"
+              }
+            }
+          },
+          "clientUserEmail": {
+            "type": "string",
+            "example": "example@site.com",
+            "description": "ایمیل کاربر کلاینت"
+          }
+        }
+      },
+      "BusReserveRequest": {
+        "type": "object",
+        "required": [
+          "userName",
+          "password",
+          "requestNumber",
+          "sourceCode",
+          "reserveRequestId"
+        ],
+        "properties": {
+          "userName": {
+            "type": "string",
+            "example": "user_name",
+            "description": "نام کاربری جهت احراز هویت"
+          },
+          "password": {
+            "type": "string",
+            "example": "password",
+            "description": "رمز عبور جهت احراز هویت"
+          },
+          "requestNumber": {
+            "type": "string",
+            "example": "209109458757",
+            "description": "شماره درخواست بازگشتی از جستجوی اتوبوس"
+          },
+          "sourceCode": {
+            "type": "string",
+            "example": "10",
+            "description": "کد منبع درخواست"
+          },
+          "reserveRequestId": {
+            "type": "string",
+            "example": "5245645454",
+            "description": "شماره شناسه درخواست رزرو که از مرحله `busPreReserve` دریافت شده"
+          }
+        }
+      }
+    }
+  }
+}
